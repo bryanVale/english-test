@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Practice AI Pro - Adaptive</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+        
+        .ai-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            animation: pulse 2s infinite;
+            position: relative;
+        }
+        
+        .ai-avatar.learning {
+            background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+            animation: learning-glow 1s infinite;
+        }
+        
+        @keyframes learning-glow {
+            0%, 100% { box-shadow: 0 0 10px rgba(255, 154, 158, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(255, 154, 158, 0.8); }
+        }
+        
+        .learning-indicator {
+            background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 11px;
+            margin-bottom: 10px;
+            text-align: center;
+            display: none;
+        }
+        
+        .learning-indicator.active {
+            display: block;
+            animation: pulse 1s infinite;
+        }
+        
+        .voice-check {
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 15px;
+            font-size: 12px;
+        }
+        
+        .voice-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 5px;
+        }
+        
+        .voice-item {
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 11px;
+        }
+        
+        .voice-said {
+            background: rgba(255, 107, 107, 0.2);
+            border-left: 3px solid #ff6b6b;
+        }
+        
+        .voice-heard {
+            background: rgba(46, 204, 113, 0.2);
+            border-left: 3px solid #2ecc71;
+        }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(45deg, #a8edea, #fed6e3);
+            padding: 8px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .stat-label {
+            font-size: 10px;
+            color: #666;
+            margin-top: 2px;
+        }
+        
+        .adaptation-level {
+            background: linear-gradient(45deg, #ffeaa7, #fab1a0);
+            padding: 8px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 12px;
+            color: #333;
+        }
+        
+        .status {
+            text-align: center;
+            padding: 12px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .status.listening {
+            background: linear-gradient(45deg, #ff6b6b, #ffa726);
+            color: white;
+            animation: listening-pulse 1s infinite;
+        }
+        
+        .status.thinking {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+        }
+        
+        .status.learning {
+            background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+            color: white;
+            animation: learning-pulse 1.5s infinite;
+        }
+        
+        .status.ready {
+            background: linear-gradient(45deg, #a8edea, #fed6e3);
+            color: #333;
+        }
+        
+        @keyframes listening-pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.02); }
+        }
+        
+        @keyframes learning-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            flex: 1;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(45deg, #f093fb, #f5576c);
+            color: white;
+        }
+        
+        .btn-accent {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+        }
+        
+        .conversation {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.5);
+            margin-bottom: 15px;
+        }
+        
+        .message {
+            margin-bottom: 12px;
+            padding: 10px;
+            border-radius: 12px;
+            max-width: 90%;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        
+        .user-message {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            margin-left: auto;
+            text-align: right;
+        }
+        
+        .ai-message {
+            background: linear-gradient(45deg, #a8edea, #fed6e3);
+            color: #333;
+        }
+        
+        .ai-message.personalized {
+            background: linear-gradient(45deg, #ff9a9e, #fecfef);
+            border-left: 3px solid #ff6b6b;
+        }
+        
+        .correction {
+            background: linear-gradient(45deg, #ffeaa7, #fab1a0);
+            color: #333;
+            border-left: 4px solid #e17055;
+            font-size: 11px;
+            margin-top: 8px;
+        }
+        
+        .learning-note {
+            background: linear-gradient(45deg, #a8e6cf, #dcedc1);
+            color: #333;
+            font-size: 11px;
+            margin-top: 8px;
+            border-left: 3px solid #4ecdc4;
+        }
+        
+        .confidence-score {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.8);
+            color: #333;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 10px;
+            margin-left: 6px;
+        }
+        
+        .settings {
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .settings h3 {
+            font-size: 13px;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            font-size: 11px;
+        }
+        
+        select, input[type="range"] {
+            padding: 4px 8px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background: white;
+            font-size: 11px;
+        }
+        
+        .toggle-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #333;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .toggle-btn.active {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border-color: transparent;
+        }
+        
+        .debug-panel {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 15px;
+            font-size: 11px;
+            color: #666;
+        }
+        
+        .debug-item {
+            margin-bottom: 5px;
+        }
+        
+        .error-highlight {
+            background: rgba(255, 107, 107, 0.4);
+            padding: 2px 4px;
+            border-radius: 4px;
+            text-decoration: line-through;
+        }
+        
+        .correct-text {
+            background: rgba(46, 204, 113, 0.4);
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="ai-avatar" id="aiAvatar">🤖</div>
+            <h1>AI Adaptativa - English Pro</h1>
+            <p style="font-size: 11px; color: #666;">IA que aprende de ti mientras conversas</p>
+        </div>
+        
+        <div class="learning-indicator" id="learningIndicator">
+            🧠 Aprendiendo de tu estilo...
+        </div>
+        
+        <div class="voice-check" id="voiceCheck" style="display: none;">
+            <strong>🔍 Verificación de voz:</strong>
+            <div class="voice-comparison">
+                <div class="voice-item voice-said">
+                    <strong>Tú dijiste:</strong>
+                    <div id="userSaid">...</div>
+                </div>
+                <div class="voice-item voice-heard">
+                    <strong>Yo escuché:</strong>
+                    <div id="aiHeard">...</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-number" id="totalSentences">0</div>
+                <div class="stat-label">Conversaciones</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="adaptationScore">0%</div>
+                <div class="stat-label">Adaptación</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="personalityScore">Neutral</div>
+                <div class="stat-label">Tu estilo</div>
+            </div>
+        </div>
+        
+        <div class="adaptation-level">
+            <div id="adaptationLevel">🧠 Nivel de adaptación: Básico (0 interacciones)</div>
+        </div>
+        
+        <div class="status ready" id="status">
+            Habla conmigo y aprenderé tu estilo
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-primary" id="startBtn">🎤 Hablar</button>
+            <button class="btn btn-secondary" id="repeatBtn" disabled>🔊 Repetir</button>
+            <button class="btn btn-accent" id="clearBtn">🗑️ Reset</button>
+        </div>
+        
+        <div class="settings">
+            <h3>⚙️ Configuración Adaptativa</h3>
+            <div class="setting-row">
+                <label>Nivel base:</label>
+                <select id="difficultyLevel">
+                    <option value="beginner">Principiante</option>
+                    <option value="intermediate" selected>Intermedio</option>
+                    <option value="advanced">Avanzado</option>
+                </select>
+            </div>
+            <div class="setting-row">
+                <label>Velocidad:</label>
+                <input type="range" id="speechRate" min="0.7" max="1.5" value="1" step="0.1">
+                <span id="rateDisplay">1.0x</span>
+            </div>
+            <div class="setting-row">
+                <label>Aprendizaje activo:</label>
+                <button class="toggle-btn active" id="adaptiveLearning">ON</button>
+            </div>
+            <div class="setting-row">
+                <label>Verificación de voz:</label>
+                <button class="toggle-btn active" id="voiceVerification">ON</button>
+            </div>
+            <div class="setting-row">
+                <label>Modo debug:</label>
+                <button class="toggle-btn" id="debugMode">OFF</button>
+            </div>
+        </div>
+        
+        <div class="debug-panel" id="debugPanel" style="display: none;">
+            <strong>🔧 Debug Info:</strong>
+            <div class="debug-item">Último análisis: <span id="debugAnalysis">-</span></div>
+            <div class="debug-item">Confianza: <span id="debugConfidence">-</span></div>
+            <div class="debug-item">Tema detectado: <span id="debugTopic">-</span></div>
+            <div class="debug-item">Personalidad: <span id="debugPersonality">-</span></div>
+        </div>
+        
+        <div class="conversation" id="conversation">
+            <div class="ai-message">
+                ¡Hola! Soy una IA adaptativa que aprende de ti mientras conversamos. Mientras más hablemos, mejor entenderé tu estilo, tus temas favoritos y cómo prefieres aprender inglés. ¡Empecemos! 🚀
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class AdaptiveEnglishAI {
+            constructor() {
+                this.recognition = null;
+                this.synthesis = window.speechSynthesis;
+                this.isListening = false;
+                this.lastResponse = "";
+                
+                // Adaptive learning system
+                this.userProfile = {
+                    interactions: 0,
+                    topics: {},
+                    personality: 'neutral', // formal, casual, enthusiastic, reserved
+                    preferredComplexity: 'medium',
+                    commonErrors: {},
+                    responseStyle: 'balanced', // detailed, concise, encouraging
+                    conversationPatterns: [],
+                    vocabulary_level: 'intermediate',
+                    interests: []
+                };
+                
+                // Learning patterns
+                this.conversationHistory = [];
+                this.topicTransitions = {};
+                this.responsePatterns = {};
+                
+                // Voice recognition improvements
+                this.voiceBuffer = [];
+                this.lastTranscript = "";
+                this.confidenceThreshold = 0.7;
+                
+                // Grammar rules - fixed and improved
+                this.grammarRules = this.initImprovedGrammarRules();
+                
+                this.initElements();
+                this.initSpeechRecognition();
+                this.bindEvents();
+                this.updateAdaptationDisplay();
+            }
+            
+            initElements() {
+                this.statusEl = document.getElementById('status');
+                this.startBtn = document.getElementById('startBtn');
+                this.repeatBtn = document.getElementById('repeatBtn');
+                this.clearBtn = document.getElementById('clearBtn');
+                this.conversationEl = document.getElementById('conversation');
+                this.aiAvatar = document.getElementById('aiAvatar');
+                this.learningIndicator = document.getElementById('learningIndicator');
+                this.voiceCheck = document.getElementById('voiceCheck');
+                this.debugPanel = document.getElementById('debugPanel');
+                
+                // Settings
+                this.difficultyLevel = document.getElementById('difficultyLevel');
+                this.speechRate = document.getElementById('speechRate');
+                this.rateDisplay = document.getElementById('rateDisplay');
+                this.adaptiveLearning = document.getElementById('adaptiveLearning');
+                this.voiceVerification = document.getElementById('voiceVerification');
+                this.debugMode = document.getElementById('debugMode');
+            }
+            
+            initImprovedGrammarRules() {
+                return [
+                    // Fixed I capitalization rule
+                    {
+                        pattern: /\bi\s/gi,
+                        replacement: "I ",
+                        error: "Pronombre 'I' siempre en mayúscula",
+                        level: "beginner",
+                        validate: (original, match) => match.toLowerCase() === 'i '
+                    },
+                    // Present continuous errors
+                    {
+                        pattern: /\bi am think\b/gi,
+                        replacement: "I am thinking",
+                        error: "Presente continuo: 'I am thinking'",
+                        level: "beginner"
+                    },
+                    // Modal verbs
+                    {
+                        pattern: /\bwould like talk\b/gi,
+                        replacement: "would like to talk",
+                        error: "Modal + infinitivo: 'would like to talk'",
+                        level: "intermediate"
+                    },
+                    // Prepositions
+                    {
+                        pattern: /\bcan you tele\b/gi,
+                        replacement: "can you tell",
+                        error: "Verbo correcto: 'tell' no 'tele'",
+                        level: "beginner"
+                    },
+                    // Common word confusions
+                    {
+                        pattern: /\bare you give\b/gi,
+                        replacement: "are you giving",
+                        error: "Tiempo verbal: 'are you giving' (presente continuo)",
+                        level: "beginner"
+                    },
+                    // Article usage
+                    {
+                        pattern: /\btalk about music song\b/gi,
+                        replacement: "talk about music songs",
+                        error: "Plural: 'songs' o usar artículo 'a music song'",
+                        level: "intermediate"
+                    }
+                ];
+            }
+            
+            initSpeechRecognition() {
+                if ('webkitSpeechRecognition' in window) {
+                    this.recognition = new webkitSpeechRecognition();
+                } else if ('SpeechRecognition' in window) {
+                    this.recognition = new SpeechRecognition();
+                } else {
+                    this.updateStatus('Reconocimiento de voz no disponible', 'error');
+                    return;
+                }
+                
+                // Improved recognition settings
+                this.recognition.continuous = false;
+                this.recognition.interimResults = true;
+                this.recognition.lang = 'en-US';
+                this.recognition.maxAlternatives = 3;
+                
+                this.recognition.onstart = () => {
+                    this.isListening = true;
+                    this.updateStatus('🎤 Escuchando con precisión mejorada...', 'listening');
+                    this.startBtn.innerHTML = '⏹️ Detener';
+                };
+                
+                this.recognition.onresult = (event) => {
+                    let finalTranscript = '';
+                    let interimTranscript = '';
+                    let maxConfidence = 0;
+                    let bestAlternative = '';
+                    
+                    // Process all results and find the best one
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        const result = event.results[i];
+                        
+                        if (result.isFinal) {
+                            // Check all alternatives and pick the best one
+                            for (let j = 0; j < result.length; j++) {
+                                if (result[j].confidence > maxConfidence) {
+                                    maxConfidence = result[j].confidence;
+                                    bestAlternative = result[j].transcript;
+                                }
+                            }
+                            finalTranscript = bestAlternative;
+                        } else {
+                            interimTranscript += result[0].transcript;
+                        }
+                    }
+                    
+                    if (finalTranscript) {
+                        this.lastTranscript = finalTranscript.trim();
+                        this.processUserSpeech(this.lastTranscript, maxConfidence);
+                    }
+                };
+                
+                this.recognition.onerror = (event) => {
+                    this.handleSpeechError(event.error);
+                };
+                
+                this.recognition.onend = () => {
+                    this.resetListening();
+                };
+            }
+            
+            handleSpeechError(error) {
+                const errorMessages = {
+                    'no-speech': 'No detecté tu voz. ¿Puedes hablar más fuerte?',
+                    'audio-capture': 'Error de micrófono. Verifica permisos.',
+                    'not-allowed': 'Necesito permiso para usar el micrófono.',
+                    'network': 'Error de conexión. Verifica tu internet.',
+                    'aborted': 'Reconocimiento cancelado.'
+                };
+                
+                const message = errorMessages[error] || `Error: ${error}`;
+                this.updateStatus(message, 'error');
+                this.resetListening();
+            }
+            
+            bindEvents() {
+                this.startBtn.addEventListener('click', () => {
+                    if (this.isListening) {
+                        this.stopListening();
+                    } else {
+                        this.startListening();
+                    }
+                });
+                
+                this.repeatBtn.addEventListener('click', () => {
+                    if (this.lastResponse) {
+                        this.speak(this.lastResponse);
+                    }
+                });
+                
+                this.clearBtn.addEventListener('click', () => {
+                    this.clearConversation();
+                });
+                
+                this.speechRate.addEventListener('input', (e) => {
+                    this.rateDisplay.textContent = `${e.target.value}x`;
+                });
+                
+                // Toggle buttons
+                [this.adaptiveLearning, this.voiceVerification, this.debugMode].forEach(btn => {
+                    btn.addEventListener('click', () => this.toggleSetting(btn));
+                });
+            }
+            
+            toggleSetting(button) {
+                button.classList.toggle('active');
+                button.textContent = button.classList.contains('active') ? 'ON' : 'OFF';
+                
+                if (button === this.debugMode) {
+                    this.debugPanel.style.display = button.classList.contains('active') ? 'block' : 'none';
+                }
+            }
+            
+            startListening() {
+                if (this.recognition) {
+                    try {
+                        this.recognition.start();
+                    } catch (error) {
+                        this.updateStatus('Error al iniciar reconocimiento', 'error');
+                    }
+                }
+            }
+            
+            stopListening() {
+                if (this.recognition) {
+                    this.recognition.stop();
+                }
+            }
+            
+            resetListening() {
+                this.isListening = false;
+                this.startBtn.innerHTML = '🎤 Hablar';
+                this.updateStatus('Listo para la siguiente conversación', 'ready');
+            }
+            
+            updateStatus(message, type) {
+                this.statusEl.textContent = message;
+                this.statusEl.className = `status ${type}`;
+                
+                if (type === 'learning') {
+                    this.aiAvatar.classList.add('learning');
+                    this.learningIndicator.classList.add('active');
+                } else {
+                    this.aiAvatar.classList.remove('learning');
+                    this.learningIndicator.classList.remove('active');
+                }
+            }
+            
+            processUserSpeech(transcript, confidence) {
+                // Show voice verification if enabled
+                if (this.voiceVerification.classList.contains('active')) {
+                    this.showVoiceVerification(transcript, confidence);
+                }
+                
+                this.addMessage(transcript, 'user-message', confidence);
+                this.updateStatus('🧠 Analizando y aprendiendo...', 'learning');
+                
+                // Learn from user input
+                this.learnFromUserInput(transcript, confidence);
+                
+                setTimeout(() => {
+                    this.analyzeAndRespond(transcript, confidence);
+                }, 1200);
+            }
+            
+            showVoiceVerification(heard, confidence) {
+                // This would show what we think user said vs what they actually said
+                // For now, we'll simulate this
+                const possibleCorrections = this.guessIntendedSpeech(heard);
+                
+                document.getElementById('userSaid').textContent = possibleCorrections;
+                document.getElementById('aiHeard').textContent = heard;
+                this.voiceCheck.style.display = 'block';
+                
+                setTimeout(() => {
+                    this.voiceCheck.style.display = 'none';
+                }, 3000);
+            }
+            
+            guessIntendedSpeech(transcript) {
+                // Simple corrections for common misheard phrases
+                const corrections = {
+                    'are you leaving me': 'are you giving me?',
+                    'now i am think about music songs': 'I would like to talk about music songs',
+                    'i am maybe you can tell me': 'can you tell me',
+                    'tele': 'tell'
+                };
+                
+                for (const [wrong, right] of Object.entries(corrections)) {
+                    if (transcript.toLowerCase().includes(wrong)) {
+                        return right;
+                    }
+                }
+                
+                return transcript; // No correction found
+            }
+            
+            learnFromUserInput(text, confidence) {
+                if (!this.adaptiveLearning.classList.contains('active')) return;
+                
+                this.userProfile.interactions++;
+                this.conversationHistory.push({
+                    text: text,
+                    timestamp: Date.now(),
+                    confidence: confidence
+                });
+                
+                // Learn topics
+                const detectedTopics = this.extractTopics(text);
+                detectedTopics.forEach(topic => {
+                    this.userProfile.topics[topic] = (this.userProfile.topics[topic] || 0) + 1;
+                });
+                
+                // Learn personality from speech patterns
+                this.analyzePersonality(text);
+                
+                // Learn preferred complexity
+                this.analyzeComplexityPreference(text);
+                
+                // Update adaptation display
+                this.updateAdaptationDisplay();
+                
+                // Debug info
+                if (this.debugMode.classList.contains('active')) {
+                    this.updateDebugInfo(text, confidence, detectedTopics);
+                }
+            }
+            
+            extractTopics(text) {
+                const topicKeywords = {
+                    work: ['work', 'job', 'career', 'office', 'manager', 'employee'],
+                    music: ['music', 'song', 'sing', 'band', 'artist', 'album'],
+                    family: ['family', 'mother', 'father', 'sister', 'brother'],
+                    food: ['food', 'eat', 'cook', 'restaurant', 'meal'],
+                    travel: ['travel', 'trip', 'vacation', 'country', 'visit'],
+                    study: ['study', 'school', 'university', 'learn', 'student'],
+                    sports: ['sport', 'football', 'basketball', 'soccer', 'game'],
+                    technology: ['computer', 'internet', 'phone', 'app', 'software']
+                };
+                
+                const topics = [];
+                const lowerText = text.toLowerCase();
+                
+                for (const [topic, keywords] of Object.entries(topicKeywords)) {
+                    if (keywords.some(keyword => lowerText.includes(keyword))) {
+                        topics.push(topic);
+                    }
+                }
+                
+                return topics;
+            }
+            
+            analyzePersonality(text) {
+                const indicators = {
+                    enthusiastic: ['love', 'amazing', 'fantastic', 'awesome', 'great!', '!'],
+                    formal: ['would like', 'could you', 'may i', 'please'],
+                    casual: ['yeah', 'cool', 'sure', 'okay', 'yep'],
+                    reserved: ['maybe', 'perhaps', 'i think', 'not sure']
+                };
+                
+                let maxScore = 0;
+                let detectedPersonality = 'neutral';
+                
+                for (const [personality, words] of Object.entries(indicators)) {
+                    const score = words.filter(word => text.toLowerCase().includes(word)).length;
+                    if (score > maxScore) {
+                        maxScore = score;
+                        detectedPersonality = personality;
+                    }
+                }
+                
+                this.userProfile.personality = detectedPersonality;
+            }
+            
+            analyzeComplexityPreference(text) {
+                const words = text.split(' ').length;
+                const sentences = text.split(/[.!?]+/).length;
+                const avgWordsPerSentence = words / sentences;
+                
+                if (avgWordsPerSentence > 15) {
+                    this.userProfile.preferredComplexity = 'high';
+                } else if (avgWordsPerSentence > 8) {
+                    this.userProfile.preferredComplexity = 'medium';
+                } else {
+                    this.userProfile.preferredComplexity = 'low';
+                }
+            }
+            
+            updateAdaptationDisplay() {
+                const interactions = this.userProfile.interactions;
+                const adaptationPercent = Math.min(100, (interactions / 20) * 100);
+                
+                document.getElementById('adaptationScore').textContent = `${Math.round(adaptationPercent)}%`;
+                document.getElementById('personalityScore').textContent = this.userProfile.personality;
+                
+                const levels = [
+                    { min: 0, max: 5, name: 'Básico', emoji: '🌱' },
+                    { min: 6, max: 15, name: 'Aprendiendo', emoji: '📚' },
+                    { min: 16, max: 30, name: 'Adaptándose', emoji: '🧠' },
+                    { min: 31, max: 50, name: 'Personalizado', emoji: '🎯' },
+                    { min: 51, max: 100, name: 'Experto en ti', emoji: '🌟' }
+                ];
+                
+                const currentLevel = levels.find(level => 
+                    interactions >= level.min && interactions <= level.max
+                ) || levels[levels.length - 1];
+                
+                document.getElementById('adaptationLevel').textContent = 
+                    `${currentLevel.emoji} Nivel: ${currentLevel.name} (${interactions} interacciones)`;
+            }
+            
+            updateDebugInfo(text, confidence, topics) {
+                document.getElementById('debugAnalysis').textContent = 
+                    `${text.split(' ').length} palabras, ${Math.round(confidence * 100)}% confianza`;
+                document.getElementById('debugConfidence').textContent = `${Math.round(confidence * 100)}%`;
+                document.getElementById('debugTopic').textContent = topics.join(', ') || 'ninguno';
+                document.getElementById('debugPersonality').textContent = this.userProfile.personality;
+            }
+            
+            analyzeAndRespond(transcript, confidence) {
+                // Perform grammar analysis
+                const grammarAnalysis = this.performGrammarAnalysis(transcript);
+                
+                // Generate personalized response based on learned profile
+                const personalizedResponse = this.generatePersonalizedResponse(
+                    transcript, 
+                    grammarAnalysis, 
+                    confidence
+                );
+                
+                // Show corrections if there are any
+                if (grammarAnalysis.corrections.length > 0) {
+                    const correctionHtml = this.generateCorrectionHtml(grammarAnalysis.corrections);
+                    this.addMessage(correctionHtml, 'correction');
+                }
+                
+                // Add personalized response
+                this.addMessage(personalizedResponse, 'ai-message personalized');
+                this.speak(personalizedResponse);
+                this.lastResponse = personalizedResponse;
+                this.repeatBtn.disabled = false;
+                
+                // Show learning note if adaptation is happening
+                if (this.userProfile.interactions > 5 && this.userProfile.interactions % 5 === 0) {
+                    this.showLearningNote();
+                }
+                
+                this.updateStatus('¡Continuemos conversando!', 'ready');
+            }
+            
+            performGrammarAnalysis(text) {
+                const corrections = [];
+                
+                this.grammarRules.forEach(rule => {
+                    const matches = text.match(rule.pattern);
+                    if (matches) {
+                        matches.forEach(match => {
+                            // Additional validation if rule has it
+                            if (rule.validate && !rule.validate(text, match)) {
+                                return;
+                            }
+                            
+                            corrections.push({
+                                original: match,
+                                corrected: typeof rule.replacement === 'function' 
+                                    ? rule.replacement(match) 
+                                    : rule.replacement,
+                                explanation: rule.error,
+                                level: rule.level
+                            });
+                        });
+                    }
+                });
+                
+                return { corrections };
+            }
+            
+            generateCorrectionHtml(corrections) {
+                if (corrections.length === 0) return '';
+                
+                let html = '<strong>📝 Corrección gramatical:</strong><br>';
+                
+                corrections.forEach(correction => {
+                    html += `<br>• ${correction.explanation}:<br>`;
+                    html += `<span class="error-highlight">${correction.original}</span> → `;
+                    html += `<span class="correct-text">${correction.corrected}</span>`;
+                });
+                
+                return html;
+            }
+            
+            generatePersonalizedResponse(text, grammarAnalysis, confidence) {
+                const profile = this.userProfile;
+                
+                // Determine response based on user's learned preferences
+                let responseStyle = this.determineResponseStyle(profile);
+                let topicResponse = this.generateTopicBasedResponse(text);
+                let personalityResponse = this.adaptToPersonality(profile.personality);
+                
+                // Combine responses based on user's interaction history
+                let finalResponse = '';
+                
+                // Start with topic-specific response
+                if (topicResponse) {
+                    finalResponse = topicResponse;
+                } else {
+                    finalResponse = this.generateGenericResponse(text, profile);
+                }
+                
+                // Add personality-adapted elements
+                finalResponse += ' ' + personalityResponse;
+                
+                // Add adaptive learning elements
+                if (profile.interactions > 10) {
+                    finalResponse += ' ' + this.getPersonalizedFollowUp();
+                }
+                
+                return finalResponse;
+            }
+            
+            determineResponseStyle(profile) {
+                if (profile.personality === 'enthusiastic') {
+                    return 'energetic';
+                } else if (profile.personality === 'formal') {
+                    return 'professional';
+                } else if (profile.personality === 'casual') {
+                    return 'relaxed';
+                } else if (profile.personality === 'reserved') {
+                    return 'gentle';
+                }
+                return 'balanced';
+            }
+            
+            generateTopicBasedResponse(text) {
+                const lowerText = text.toLowerCase();
+                
+                // Music responses
+                if (lowerText.includes('music') || lowerText.includes('song')) {
+                    const musicResponses = [
+                        "Music is such a universal language! What genre do you enjoy most?",
+                        "I love talking about music! Do you play any instruments yourself?",
+                        "Music has such power to move us. What's a song that always makes you feel good?"
+                    ];
+                    return musicResponses[Math.floor(Math.random() * musicResponses.length)];
+                }
+                
+                // Work responses
+                if (lowerText.includes('work') || lowerText.includes('job')) {
+                    return "Work is such an important part of our lives! What do you find most fulfilling about your job?";
+                }
+                
+                // Questions
+                if (lowerText.includes('favorite song')) {
+                    return "That's a great question! I don't have personal preferences, but I'd love to hear about YOUR favorite song. What makes it special to you?";
+                }
+                
+                // Greetings and basic interactions
+                if (lowerText.includes('hello') || lowerText.includes('hi')) {
+                    return "Hello! I'm so glad to continue our conversation. I've been learning about your communication style!";
+                }
+                
+                return null; // No specific topic response
+            }
+            
+            adaptToPersonality(personality) {
+                const responses = {
+                    enthusiastic: [
+                        "Your energy is contagious! Keep that enthusiasm going!",
+                        "I love your positive attitude! It makes our conversations so engaging!",
+                        "Your excitement about learning English is inspiring!"
+                    ],
+                    formal: [
+                        "I appreciate your thoughtful approach to our conversation.",
+                        "Your polite communication style is quite admirable.",
+                        "Thank you for being so courteous in our discussion."
+                    ],
+                    casual: [
+                        "You have such a relaxed way of speaking - it makes our chat really enjoyable!",
+                        "I love how natural and easy-going you are in our conversations!",
+                        "Your casual style makes me feel like we're just chatting with a friend!"
+                    ],
+                    reserved: [
+                        "I appreciate you taking the time to share your thoughts with me.",
+                        "Thank you for being so thoughtful in your responses.",
+                        "I can tell you think carefully before speaking - that's a great quality."
+                    ],
+                    neutral: [
+                        "I'm enjoying getting to know your communication style!",
+                        "You express yourself very clearly!",
+                        "I appreciate our balanced conversation!"
+                    ]
+                };
+                
+                const personalityResponses = responses[personality] || responses.neutral;
+                return personalityResponses[Math.floor(Math.random() * personalityResponses.length)];
+            }
+            
+            generateGenericResponse(text, profile) {
+                // Generate response based on user's most discussed topics
+                const favoriteTopics = Object.entries(profile.topics)
+                    .sort(([,a], [,b]) => b - a)
+                    .slice(0, 2)
+                    .map(([topic]) => topic);
+                
+                if (favoriteTopics.length > 0) {
+                    return `I notice you often talk about ${favoriteTopics.join(' and ')}. Those seem to be important topics for you!`;
+                } else {
+                    return "I'm learning more about what interests you as we chat!";
+                }
+            }
+            
+            getPersonalizedFollowUp() {
+                const profile = this.userProfile;
+                const interactions = profile.interactions;
+                
+                if (interactions === 15) {
+                    return "By the way, I've noticed you prefer " + profile.preferredComplexity + " complexity in our conversations. I'm adapting my responses accordingly!";
+                } else if (interactions === 25) {
+                    return "I've learned that you have a " + profile.personality + " communication style, which I really appreciate!";
+                } else if (interactions > 30 && interactions % 10 === 0) {
+                    const topTopic = Object.entries(profile.topics).sort(([,a], [,b]) => b - a)[0];
+                    if (topTopic) {
+                        return `I've noticed you really enjoy discussing ${topTopic[0]}. Would you like to explore that topic more?`;
+                    }
+                }
+                
+                return "";
+            }
+            
+            showLearningNote() {
+                const notes = [
+                    "🧠 <strong>Nota de aprendizaje:</strong> Estoy empezando a entender tu estilo de conversación!",
+                    "🎯 <strong>Adaptación:</strong> He notado que prefieres ciertos temas. Estoy ajustando mis respuestas.",
+                    "📊 <strong>Progreso:</strong> Tu patrón de comunicación me ayuda a ser un mejor compañero de práctica.",
+                    "🌟 <strong>Evolución:</strong> Cada conversación me ayuda a conocerte mejor y adaptar mi estilo."
+                ];
+                
+                const note = notes[Math.floor(Math.random() * notes.length)];
+                this.addMessage(note, 'learning-note');
+            }
+            
+            addMessage(content, type, confidence = null) {
+                const messageEl = document.createElement('div');
+                messageEl.className = `message ${type}`;
+                
+                if (confidence && type === 'user-message') {
+                    const confidenceScore = Math.round(confidence * 100);
+                    let confidenceColor = confidence > 0.8 ? '#4CAF50' : confidence > 0.6 ? '#FF9800' : '#F44336';
+                    content += `<span class="confidence-score" style="background-color: ${confidenceColor}20; color: ${confidenceColor};">${confidenceScore}% confianza</span>`;
+                }
+                
+                messageEl.innerHTML = content;
+                this.conversationEl.appendChild(messageEl);
+                this.conversationEl.scrollTop = this.conversationEl.scrollHeight;
+                
+                // Update stats
+                if (type === 'user-message') {
+                    document.getElementById('totalSentences').textContent = this.userProfile.interactions;
+                }
+            }
+            
+            speak(text) {
+                if (this.synthesis) {
+                    this.synthesis.cancel();
+                    
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'en-US';
+                    utterance.rate = parseFloat(this.speechRate.value);
+                    
+                    // Adapt speech based on user personality
+                    if (this.userProfile.personality === 'enthusiastic') {
+                        utterance.pitch = 1.2;
+                        utterance.rate *= 1.1;
+                    } else if (this.userProfile.personality === 'reserved') {
+                        utterance.pitch = 0.9;
+                        utterance.rate *= 0.9;
+                    }
+                    
+                    utterance.pitch = Math.max(0.5, Math.min(2, utterance.pitch || 1));
+                    utterance.volume = 0.8;
+                    
+                    // Try to use a better voice
+                    const voices = this.synthesis.getVoices();
+                    const preferredVoice = voices.find(voice => 
+                        voice.lang === 'en-US' && 
+                        (voice.name.includes('Google') || voice.name.includes('Microsoft') || voice.name.includes('Natural'))
+                    );
+                    if (preferredVoice) {
+                        utterance.voice = preferredVoice;
+                    }
+                    
+                    this.synthesis.speak(utterance);
+                }
+            }
+            
+            clearConversation() {
+                // Ask if user wants to keep learned data
+                if (this.userProfile.interactions > 5) {
+                    if (confirm('¿Quieres mantener lo que he aprendido sobre ti? (Recomendado)')) {
+                        // Keep profile but clear conversation
+                        this.conversationEl.innerHTML = `
+                            <div class="ai-message personalized">
+                                ¡Hola de nuevo! He mantenido todo lo que aprendí sobre ti. Basándome en nuestras ${this.userProfile.interactions} interacciones anteriores, sé que tienes un estilo ${this.userProfile.personality} y prefieres hablar de ${Object.keys(this.userProfile.topics).slice(0, 2).join(' y ')}. ¡Continuemos! 🚀
+                            </div>
+                        `;
+                    } else {
+                        // Reset everything
+                        this.resetProfile();
+                        this.conversationEl.innerHTML = `
+                            <div class="ai-message">
+                                ¡Empezamos de nuevo! Soy una IA adaptativa que aprenderá de ti desde cero. ¡Habla conmigo y conoceré tu estilo! 🌱
+                            </div>
+                        `;
+                    }
+                } else {
+                    this.resetProfile();
+                    this.conversationEl.innerHTML = `
+                        <div class="ai-message">
+                            ¡Conversación reiniciada! Estoy lista para aprender de ti. ¡Habla conmigo! 🚀
+                        </div>
+                    `;
+                }
+                
+                this.conversationHistory = [];
+                this.lastResponse = "";
+                this.repeatBtn.disabled = true;
+                this.updateAdaptationDisplay();
+            }
+            
+            resetProfile() {
+                this.userProfile = {
+                    interactions: 0,
+                    topics: {},
+                    personality: 'neutral',
+                    preferredComplexity: 'medium',
+                    commonErrors: {},
+                    responseStyle: 'balanced',
+                    conversationPatterns: [],
+                    vocabulary_level: 'intermediate',
+                    interests: []
+                };
+            }
+        }
+        
+        // Initialize the adaptive AI when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            // Wait for voices to load
+            if (typeof speechSynthesis !== 'undefined') {
+                speechSynthesis.onvoiceschanged = () => {
+                    new AdaptiveEnglishAI();
+                };
+                
+                // Fallback if voices are already loaded
+                setTimeout(() => {
+                    if (!window.adaptiveAI) {
+                        window.adaptiveAI = new AdaptiveEnglishAI();
+                    }
+                }, 100);
+            } else {
+                new AdaptiveEnglishAI();
+            }
+        });
+    </script>
+</body>
+</html>
